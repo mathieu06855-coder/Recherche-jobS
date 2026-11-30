@@ -121,7 +121,6 @@
       border-radius: var(--radius);
       padding: 16px;
       margin-bottom: 16px;
-      display: none;
     }
 
     .filters-inputs {
@@ -276,22 +275,22 @@
           <option value="50">50 km autour de Villers-Bocage</option>
         </select>
 
-        <button id="btnSearchUpdate" class="btn-main">
+        <button id="btnSearchUpdate" class="btn-main" type="button">
           🔍 Rechercher / Mettre à jour les postes
         </button>
       </div>
     </header>
 
     <div class="portals-row">
-      <a id="linkFT" class="portal-btn" target="_blank" rel="noopener"
+      <a id="linkFT" class="portal-btn" target="_blank" rel="noopener noreferrer"
          href="https://candidat.francetravail.fr/offres/recherche?lieux=14752&rayon=30&tri=0">
         🇫🇷 France Travail (30 km)
       </a>
-      <a id="linkLBC" class="portal-btn" target="_blank" rel="noopener"
+      <a id="linkLBC" class="portal-btn" target="_blank" rel="noopener noreferrer"
          href="https://www.leboncoin.fr/recherche?category=71&locations=Villers-Bocage_14310__49.0794_-0.6565_5000_30000">
         🟠 Leboncoin Emploi (30 km)
       </a>
-      <a id="linkLI" class="portal-btn" target="_blank" rel="noopener"
+      <a id="linkLI" class="portal-btn" target="_blank" rel="noopener noreferrer"
          href="https://www.linkedin.com/jobs/search/?location=Villers-Bocage%2C%20Normandie%2C%20France&distance=30">
         💼 LinkedIn Emploi (30 km)
       </a>
@@ -310,9 +309,9 @@
       <div id="catList" class="cat-list"></div>
     </section>
 
-    <div id="statusLine" class="status-line" style="display:none;">
-      <span id="resultCount">0 poste</span>
-      <span id="updateStamp"></span>
+    <div id="statusLine" class="status-line">
+      <span id="resultCount">Prêt — clique sur « Rechercher / Mettre à jour les postes »</span>
+      <span id="updateStamp">Aucune recherche lancée</span>
     </div>
 
     <main id="jobsContainer" class="jobs-container"></main>
@@ -323,17 +322,27 @@
     const LON = -0.6565;
     const INSEE = "14752";
 
+    const DEFAULT_CATEGORIES = [
+      "Banque / Assurance / Finance",
+      "Commerce / Vente / ADV",
+      "Industrie / Logistique / Transport",
+      "BTP / Construction",
+      "Santé / Social / Services",
+      "Administration / Compta / RH",
+      "Informatique / Numérique",
+      "Hôtellerie / Restauration",
+      "Autre secteur"
+    ];
+
     let jobsData = [];
     let currentCategory = "ALL";
 
     const btnSearchUpdate = document.getElementById("btnSearchUpdate");
     const radiusSelect = document.getElementById("radiusSelect");
-    const filtersPanel = document.getElementById("filtersPanel");
     const catList = document.getElementById("catList");
     const keywordFilter = document.getElementById("keywordFilter");
     const contractFilter = document.getElementById("contractFilter");
     const jobsContainer = document.getElementById("jobsContainer");
-    const statusLine = document.getElementById("statusLine");
     const resultCount = document.getElementById("resultCount");
     const updateStamp = document.getElementById("updateStamp");
     const noticeBox = document.getElementById("noticeBox");
@@ -391,49 +400,56 @@
     }
 
     async function loadJobsAroundVillers(km) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
       const endpoint = `https://labonnealternance.apprentissage.beta.gouv.fr/api/v1/jobs?latitude=${LAT}&longitude=${LON}&radius=${km}&insee=${INSEE}&caller=ml_emploi_30km`;
-      const resp = await fetch(endpoint);
-      if (!resp.ok) {
-        throw new Error(`Erreur réseau HTTP ${resp.status}`);
-      }
-      const payload = await resp.json();
-      const list = [];
 
-      const peItems = payload?.peJobs?.results || [];
-      for (const item of peItems) {
-        const title = item.title || "Poste sans intitulé";
-        const desc = item.job?.description || "";
-        list.push({
-          id: item.job?.id || crypto.randomUUID(),
-          title,
-          company: item.company?.name || "Entreprise non précisée",
-          city: item.place?.city || "Secteur Villers-Bocage",
-          contract: item.job?.contractType || "Non précisé",
-          description: desc || "Détails disponibles sur l'offre officielle.",
-          url: item.url || `https://candidat.francetravail.fr/offres/recherche?lieux=${INSEE}&rayon=${km}`,
-          source: "France Travail (Flux ouvert)",
-          category: detectCategory(title, desc)
-        });
-      }
+      try {
+        const resp = await fetch(endpoint, { signal: controller.signal });
+        if (!resp.ok) {
+          throw new Error(`Erreur réseau HTTP ${resp.status}`);
+        }
+        const payload = await resp.json();
+        const list = [];
 
-      const localItems = payload?.matchas?.results || [];
-      for (const item of localItems) {
-        const title = item.title || "Offre entreprise locale";
-        const desc = item.job?.description || "";
-        list.push({
-          id: item.job?.id || crypto.randomUUID(),
-          title,
-          company: item.company?.name || "Entreprise locale",
-          city: item.place?.city || "Secteur Villers-Bocage",
-          contract: item.job?.contractType || "Alternance / CDD / CDI",
-          description: desc || "Offre directe entreprise.",
-          url: item.url || "https://labonnealternance.apprentissage.beta.gouv.fr/",
-          source: "Entreprise locale (API ouverte)",
-          category: detectCategory(title, desc)
-        });
-      }
+        const peItems = payload?.peJobs?.results || [];
+        for (const item of peItems) {
+          const title = item.title || "Poste sans intitulé";
+          const desc = item.job?.description || "";
+          list.push({
+            id: item.job?.id || `${title}-${Math.random().toString(36).slice(2, 8)}`,
+            title,
+            company: item.company?.name || "Entreprise non précisée",
+            city: item.place?.city || "Secteur Villers-Bocage",
+            contract: item.job?.contractType || "Non précisé",
+            description: desc || "Détails disponibles sur l'offre officielle.",
+            url: item.url || `https://candidat.francetravail.fr/offres/recherche?lieux=${INSEE}&rayon=${km}`,
+            source: "France Travail (Flux ouvert)",
+            category: detectCategory(title, desc)
+          });
+        }
 
-      return list;
+        const localItems = payload?.matchas?.results || [];
+        for (const item of localItems) {
+          const title = item.title || "Offre entreprise locale";
+          const desc = item.job?.description || "";
+          list.push({
+            id: item.job?.id || `${title}-${Math.random().toString(36).slice(2, 8)}`,
+            title,
+            company: item.company?.name || "Entreprise locale",
+            city: item.place?.city || "Secteur Villers-Bocage",
+            contract: item.job?.contractType || "Alternance / CDD / CDI",
+            description: desc || "Offre directe entreprise.",
+            url: item.url || "https://labonnealternance.apprentissage.beta.gouv.fr/",
+            source: "Entreprise locale (API ouverte)",
+            category: detectCategory(title, desc)
+          });
+        }
+
+        return list;
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     function renderCategoryButtons(jobs) {
@@ -442,24 +458,25 @@
         counts[job.category] = (counts[job.category] || 0) + 1;
       }
 
-      const sortedCats = Object.keys(counts).sort();
+      const categories = jobs.length > 0 ? Object.keys(counts).sort() : DEFAULT_CATEGORIES;
       catList.innerHTML = "";
 
       const allBtn = document.createElement("button");
       allBtn.type = "button";
       allBtn.className = `cat-btn ${currentCategory === "ALL" ? "active" : ""}`;
-      allBtn.textContent = `Toutes catégories (${jobs.length})`;
+      allBtn.textContent = jobs.length > 0 ? `Toutes catégories (${jobs.length})` : "Toutes catégories";
       allBtn.onclick = () => {
         currentCategory = "ALL";
         renderView();
       };
       catList.appendChild(allBtn);
 
-      for (const cat of sortedCats) {
+      for (const cat of categories) {
+        const countLabel = jobs.length > 0 ? ` (${counts[cat] || 0})` : "";
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `cat-btn ${currentCategory === cat ? "active" : ""}`;
-        btn.textContent = `${cat} (${counts[cat]})`;
+        btn.textContent = `${cat}${countLabel}`;
         btn.onclick = () => {
           currentCategory = cat;
           renderView();
@@ -469,7 +486,7 @@
 
       const prevContract = contractFilter.value;
       const contracts = [...new Set(jobs.map(j => j.contract))].sort();
-      contractFilter.innerHTML = `<option value="ALL">Tous les contrats (${jobs.length})</option>`;
+      contractFilter.innerHTML = `<option value="ALL">Tous les contrats${jobs.length > 0 ? ` (${jobs.length})` : ""}</option>`;
       for (const c of contracts) {
         const opt = document.createElement("option");
         opt.value = c;
@@ -496,14 +513,19 @@
         return true;
       });
 
-      resultCount.textContent = `${filtered.length} poste(s) affiché(s) sur ${jobsData.length} récupéré(s)`;
+      if (jobsData.length > 0) {
+        resultCount.textContent = `${filtered.length} poste(s) affiché(s) sur ${jobsData.length} récupéré(s)`;
+      } else {
+        resultCount.textContent = "0 poste chargé — clique sur « Rechercher / Mettre à jour les postes »";
+      }
+
       jobsContainer.innerHTML = "";
 
       if (filtered.length === 0) {
         jobsContainer.innerHTML = `
           <div class="job-card" style="text-align:center; color: var(--muted);">
-            Aucun poste affiché avec ces critères.<br/>
-            Utilise les liens <strong>France Travail</strong>, <strong>Leboncoin</strong> ou <strong>LinkedIn</strong> ci-dessus pour consulter directement leurs catalogues.
+            Aucun poste affiché pour le moment.<br/>
+            Utilise le bouton <strong>Rechercher / Mettre à jour les postes</strong> ou les liens <strong>France Travail</strong>, <strong>Leboncoin</strong> et <strong>LinkedIn</strong> ci-dessus.
           </div>
         `;
         return;
@@ -522,7 +544,7 @@
             🏢 ${escapeHtml(job.company)} &nbsp;•&nbsp; 📍 ${escapeHtml(job.city)} &nbsp;•&nbsp; 📄 ${escapeHtml(job.contract)}
           </div>
           <div class="job-desc">${escapeHtml(job.description)}</div>
-          <a class="btn-link" href="${escapeHtml(job.url)}" target="_blank" rel="noopener">
+          <a class="btn-link" href="${escapeHtml(job.url)}" target="_blank" rel="noopener noreferrer">
             Voir l'offre complète ↗
           </a>
         `;
@@ -539,8 +561,6 @@
 
       try {
         jobsData = await loadJobsAroundVillers(km);
-        filtersPanel.style.display = "block";
-        statusLine.style.display = "flex";
         updateStamp.textContent = `Dernière mise à jour : ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
 
         if (jobsData.length === 0) {
@@ -553,13 +573,12 @@
         renderView();
       } catch (err) {
         jobsData = [];
-        filtersPanel.style.display = "block";
-        statusLine.style.display = "flex";
+        const reason = err?.name === "AbortError" ? "Délai dépassé (8 s)" : err.message;
         updateStamp.textContent = `Échec mise à jour : ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
         noticeBox.style.display = "block";
         noticeBox.innerHTML = `
-          <strong>Mise à jour directe impossible (${escapeHtml(err.message)}) :</strong>
-          les sites comme Leboncoin et LinkedIn bloquent l'aspiration automatique depuis un navigateur, et le flux API distant est indisponible.
+          <strong>Mise à jour directe impossible (${escapeHtml(reason)}) :</strong>
+          les sites comme Leboncoin et LinkedIn bloquent l'aspiration automatique depuis un navigateur, et le flux API distant n'a pas répondu.
           Les boutons <strong>France Travail</strong>, <strong>Leboncoin</strong> et <strong>LinkedIn</strong> restent prêts avec ton rayon de <strong>${km} km</strong>.
         `;
         renderView();
@@ -573,6 +592,9 @@
     radiusSelect.addEventListener("change", syncExternalLinks);
     keywordFilter.addEventListener("input", renderView);
     contractFilter.addEventListener("change", renderView);
+
+    // Affichage initial immédiat (évite un écran vide en aperçu)
+    renderView();
   </script>
 </body>
 </html>
