@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML Emploi 30 km — Villers-Bocage (14310)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --border: #334155;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+    }
+
+    .search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    select, input[type="text"] {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+    }
+
+    .btn-main {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-main:hover { background: var(--primary-hover); }
+    .btn-main:active { transform: scale(0.98); }
+    .btn-main:disabled { opacity: 0.65; cursor: wait; }
+
+    .portals-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .portal-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .portal-btn:hover {
+      background: var(--card-hover);
+      border-color: var(--primary);
+    }
+
+    .filters-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .filters-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .filters-inputs { grid-template-columns: 1fr; }
+    }
+
+    .cat-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .cat-btn {
+      background: #0f172a;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .cat-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .status-line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .notice {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid var(--warn);
+      color: #fde68a;
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .jobs-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .job-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      transition: border-color 0.2s;
+    }
+
+    .job-card:hover {
+      border-color: var(--primary);
+    }
+
+    .job-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tag-cat {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .tag-src {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+    }
+
+    .job-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .job-meta {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .job-desc {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .btn-link {
+      display: inline-block;
+      text-decoration: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn-link:hover { background: var(--primary-hover); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📍 ML Emploi 30 km — Villers-Bocage (14310)</h1>
+      <p>Recherche et mise à jour des postes autour de Villers-Bocage (INSEE 14752 • Calvados)</p>
+
+      <div class="search-bar">
+        <select id="radiusSelect" aria-label="Rayon autour de Villers-Bocage">
+          <option value="10">10 km autour de Villers-Bocage</option>
+          <option value="20">20 km autour de Villers-Bocage</option>
+          <option value="30" selected>30 km autour de Villers-Bocage</option>
+          <option value="50">50 km autour de Villers-Bocage</option>
+        </select>
+
+        <button id="btnSearchUpdate" class="btn-main">
+          🔍 Rechercher / Mettre à jour les postes
+        </button>
+      </div>
+    </header>
+
+    <div class="portals-row">
+      <a id="linkFT" class="portal-btn" target="_blank" rel="noopener"
+         href="https://candidat.francetravail.fr/offres/recherche?lieux=14752&rayon=30&tri=0">
+        🇫🇷 France Travail (30 km)
+      </a>
+      <a id="linkLBC" class="portal-btn" target="_blank" rel="noopener"
+         href="https://www.leboncoin.fr/recherche?category=71&locations=Villers-Bocage_14310__49.0794_-0.6565_5000_30000">
+        🟠 Leboncoin Emploi (30 km)
+      </a>
+      <a id="linkLI" class="portal-btn" target="_blank" rel="noopener"
+         href="https://www.linkedin.com/jobs/search/?location=Villers-Bocage%2C%20Normandie%2C%20France&distance=30">
+        💼 LinkedIn Emploi (30 km)
+      </a>
+    </div>
+
+    <div id="noticeBox" class="notice"></div>
+
+    <section id="filtersPanel" class="filters-panel">
+      <div class="filters-inputs">
+        <input type="text" id="keywordFilter" placeholder="Filtrer par mot-clé (ex: banque, crédit, Caen, commercial...)" />
+        <select id="contractFilter" aria-label="Filtrer par type de contrat">
+          <option value="ALL">Tous les contrats</option>
+        </select>
+      </div>
+      <div style="font-size: 0.85rem; color: var(--muted);">Catégories de métier :</div>
+      <div id="catList" class="cat-list"></div>
+    </section>
+
+    <div id="statusLine" class="status-line" style="display:none;">
+      <span id="resultCount">0 poste</span>
+      <span id="updateStamp"></span>
+    </div>
+
+    <main id="jobsContainer" class="jobs-container"></main>
+  </div>
+
+  <script>
+    const LAT = 49.0794;
+    const LON = -0.6565;
+    const INSEE = "14752";
+
+    let jobsData = [];
+    let currentCategory = "ALL";
+
+    const btnSearchUpdate = document.getElementById("btnSearchUpdate");
+    const radiusSelect = document.getElementById("radiusSelect");
+    const filtersPanel = document.getElementById("filtersPanel");
+    const catList = document.getElementById("catList");
+    const keywordFilter = document.getElementById("keywordFilter");
+    const contractFilter = document.getElementById("contractFilter");
+    const jobsContainer = document.getElementById("jobsContainer");
+    const statusLine = document.getElementById("statusLine");
+    const resultCount = document.getElementById("resultCount");
+    const updateStamp = document.getElementById("updateStamp");
+    const noticeBox = document.getElementById("noticeBox");
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function detectCategory(title, desc) {
+      const hay = `${title} ${desc}`.toLowerCase();
+
+      if (/(banque|crédit|assurance|sinistre|épargne|conseiller client|patrimoine|financier|agence bancaire)/.test(hay)) {
+        return "Banque / Assurance / Finance";
+      }
+      if (/(commercial|vente|vendeur|magasin|caiss|technico-commercial|négociateur|clientèle|adv|administration des ventes)/.test(hay)) {
+        return "Commerce / Vente / ADV";
+      }
+      if (/(maçon|plombier|électricien|chantier|tp |travaux publics|couvreur|menuisier|peintre|bardeur|bâtiment|chauffagiste)/.test(hay)) {
+        return "BTP / Construction";
+      }
+      if (/(logistique|cariste|chauffeur|conducteur|magasinier|production|usine|maintenance|mécanicien|industriel|pneumatique|conditionnement)/.test(hay)) {
+        return "Industrie / Logistique / Transport";
+      }
+      if (/(infirmier|aide-soignant|médical|pharmacie|social|garde d'enfant|petite enfance|auxiliaire|éducateur|santé)/.test(hay)) {
+        return "Santé / Social / Services";
+      }
+      if (/(développeur|informatique|réseau|technicien support|data|web|système|cybersécurité)/.test(hay)) {
+        return "Informatique / Numérique";
+      }
+      if (/(comptable|secrétaire|assistant|administratif|ressources humaines|paie|accueil|gestionnaire)/.test(hay)) {
+        return "Administration / Compta / RH";
+      }
+      if (/(serveur|cuisinier|restaurant|bar|hôtellerie|boulanger|pâtissier|plongeur|réceptionniste)/.test(hay)) {
+        return "Hôtellerie / Restauration";
+      }
+      return "Autre secteur";
+    }
+
+    function syncExternalLinks() {
+      const km = Number(radiusSelect.value);
+      const kw = encodeURIComponent(keywordFilter.value.trim());
+
+      document.getElementById("linkFT").href =
+        `https://candidat.francetravail.fr/offres/recherche?lieux=${INSEE}&rayon=${km}&motsCles=${kw}&tri=0`;
+
+      document.getElementById("linkLBC").href =
+        `https://www.leboncoin.fr/recherche?category=71&text=${kw}&locations=Villers-Bocage_14310__${LAT}_${LON}_5000_${km * 1000}`;
+
+      document.getElementById("linkLI").href =
+        `https://www.linkedin.com/jobs/search/?keywords=${kw}&location=Villers-Bocage%2C%20Normandie%2C%20France&distance=${km}`;
+    }
+
+    async function loadJobsAroundVillers(km) {
+      const endpoint = `https://labonnealternance.apprentissage.beta.gouv.fr/api/v1/jobs?latitude=${LAT}&longitude=${LON}&radius=${km}&insee=${INSEE}&caller=ml_emploi_30km`;
+      const resp = await fetch(endpoint);
+      if (!resp.ok) {
+        throw new Error(`Erreur réseau HTTP ${resp.status}`);
+      }
+      const payload = await resp.json();
+      const list = [];
+
+      const peItems = payload?.peJobs?.results || [];
+      for (const item of peItems) {
+        const title = item.title || "Poste sans intitulé";
+        const desc = item.job?.description || "";
+        list.push({
+          id: item.job?.id || crypto.randomUUID(),
+          title,
+          company: item.company?.name || "Entreprise non précisée",
+          city: item.place?.city || "Secteur Villers-Bocage",
+          contract: item.job?.contractType || "Non précisé",
+          description: desc || "Détails disponibles sur l'offre officielle.",
+          url: item.url || `https://candidat.francetravail.fr/offres/recherche?lieux=${INSEE}&rayon=${km}`,
+          source: "France Travail (Flux ouvert)",
+          category: detectCategory(title, desc)
+        });
+      }
+
+      const localItems = payload?.matchas?.results || [];
+      for (const item of localItems) {
+        const title = item.title || "Offre entreprise locale";
+        const desc = item.job?.description || "";
+        list.push({
+          id: item.job?.id || crypto.randomUUID(),
+          title,
+          company: item.company?.name || "Entreprise locale",
+          city: item.place?.city || "Secteur Villers-Bocage",
+          contract: item.job?.contractType || "Alternance / CDD / CDI",
+          description: desc || "Offre directe entreprise.",
+          url: item.url || "https://labonnealternance.apprentissage.beta.gouv.fr/",
+          source: "Entreprise locale (API ouverte)",
+          category: detectCategory(title, desc)
+        });
+      }
+
+      return list;
+    }
+
+    function renderCategoryButtons(jobs) {
+      const counts = {};
+      for (const job of jobs) {
+        counts[job.category] = (counts[job.category] || 0) + 1;
+      }
+
+      const sortedCats = Object.keys(counts).sort();
+      catList.innerHTML = "";
+
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = `cat-btn ${currentCategory === "ALL" ? "active" : ""}`;
+      allBtn.textContent = `Toutes catégories (${jobs.length})`;
+      allBtn.onclick = () => {
+        currentCategory = "ALL";
+        renderView();
+      };
+      catList.appendChild(allBtn);
+
+      for (const cat of sortedCats) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `cat-btn ${currentCategory === cat ? "active" : ""}`;
+        btn.textContent = `${cat} (${counts[cat]})`;
+        btn.onclick = () => {
+          currentCategory = cat;
+          renderView();
+        };
+        catList.appendChild(btn);
+      }
+
+      const prevContract = contractFilter.value;
+      const contracts = [...new Set(jobs.map(j => j.contract))].sort();
+      contractFilter.innerHTML = `<option value="ALL">Tous les contrats (${jobs.length})</option>`;
+      for (const c of contracts) {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        if (c === prevContract) opt.selected = true;
+        contractFilter.appendChild(opt);
+      }
+    }
+
+    function renderView() {
+      renderCategoryButtons(jobsData);
+      syncExternalLinks();
+
+      const kw = keywordFilter.value.trim().toLowerCase();
+      const selectedContract = contractFilter.value;
+
+      const filtered = jobsData.filter(job => {
+        if (currentCategory !== "ALL" && job.category !== currentCategory) return false;
+        if (selectedContract !== "ALL" && job.contract !== selectedContract) return false;
+        if (kw) {
+          const text = `${job.title} ${job.company} ${job.city} ${job.description}`.toLowerCase();
+          if (!text.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      resultCount.textContent = `${filtered.length} poste(s) affiché(s) sur ${jobsData.length} récupéré(s)`;
+      jobsContainer.innerHTML = "";
+
+      if (filtered.length === 0) {
+        jobsContainer.innerHTML = `
+          <div class="job-card" style="text-align:center; color: var(--muted);">
+            Aucun poste affiché avec ces critères.<br/>
+            Utilise les liens <strong>France Travail</strong>, <strong>Leboncoin</strong> ou <strong>LinkedIn</strong> ci-dessus pour consulter directement leurs catalogues.
+          </div>
+        `;
+        return;
+      }
+
+      for (const job of filtered) {
+        const el = document.createElement("article");
+        el.className = "job-card";
+        el.innerHTML = `
+          <div class="job-header">
+            <span class="tag-cat">${escapeHtml(job.category)}</span>
+            <span class="tag-src">${escapeHtml(job.source)}</span>
+          </div>
+          <div class="job-title">${escapeHtml(job.title)}</div>
+          <div class="job-meta">
+            🏢 ${escapeHtml(job.company)} &nbsp;•&nbsp; 📍 ${escapeHtml(job.city)} &nbsp;•&nbsp; 📄 ${escapeHtml(job.contract)}
+          </div>
+          <div class="job-desc">${escapeHtml(job.description)}</div>
+          <a class="btn-link" href="${escapeHtml(job.url)}" target="_blank" rel="noopener">
+            Voir l'offre complète ↗
+          </a>
+        `;
+        jobsContainer.appendChild(el);
+      }
+    }
+
+    async function handleSearchOrUpdate() {
+      const km = Number(radiusSelect.value);
+      btnSearchUpdate.disabled = true;
+      btnSearchUpdate.textContent = "⏳ Mise à jour des postes en cours...";
+      noticeBox.style.display = "none";
+      currentCategory = "ALL";
+
+      try {
+        jobsData = await loadJobsAroundVillers(km);
+        filtersPanel.style.display = "block";
+        statusLine.style.display = "flex";
+        updateStamp.textContent = `Dernière mise à jour : ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+
+        if (jobsData.length === 0) {
+          noticeBox.style.display = "block";
+          noticeBox.innerHTML = `
+            <strong>Aucune offre directe retournée par l'API ouverte :</strong>
+            clique sur <strong>France Travail</strong>, <strong>Leboncoin</strong> ou <strong>LinkedIn</strong> ci-dessus pour ouvrir la recherche déjà centrée sur <strong>Villers-Bocage (14310) + ${km} km</strong>.
+          `;
+        }
+        renderView();
+      } catch (err) {
+        jobsData = [];
+        filtersPanel.style.display = "block";
+        statusLine.style.display = "flex";
+        updateStamp.textContent = `Échec mise à jour : ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
+        noticeBox.style.display = "block";
+        noticeBox.innerHTML = `
+          <strong>Mise à jour directe impossible (${escapeHtml(err.message)}) :</strong>
+          les sites comme Leboncoin et LinkedIn bloquent l'aspiration automatique depuis un navigateur, et le flux API distant est indisponible.
+          Les boutons <strong>France Travail</strong>, <strong>Leboncoin</strong> et <strong>LinkedIn</strong> restent prêts avec ton rayon de <strong>${km} km</strong>.
+        `;
+        renderView();
+      } finally {
+        btnSearchUpdate.disabled = false;
+        btnSearchUpdate.textContent = "🔍 Rechercher / Mettre à jour les postes";
+      }
+    }
+
+    btnSearchUpdate.addEventListener("click", handleSearchOrUpdate);
+    radiusSelect.addEventListener("change", syncExternalLinks);
+    keywordFilter.addEventListener("input", renderView);
+    contractFilter.addEventListener("change", renderView);
+  </script>
+</body>
+</html>
